@@ -23,7 +23,7 @@
 .news-masthead{min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:20px;border-bottom:1px solid #dededb}
 .news-masthead p{margin:0 0 7px;color:#777672;font-size:9px;font-weight:700;letter-spacing:.24em;text-transform:uppercase}
 .news-masthead .brand{font-family:var(--font-serif);font-size:clamp(2.4rem,4.2vw,4rem);font-weight:700;line-height:.86;letter-spacing:-.075em;text-transform:uppercase}
-.news-masthead .masthead-logo{display:block;width:350px;max-width:100%;font-size:0;line-height:0}
+.news-masthead .masthead-logo{display:block;width:min(920px,100%);max-width:100%;font-size:0;line-height:0}
 .masthead-logo img{display:block;width:100%;height:auto}
 .news-primary-nav{min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:stretch}
 .news-primary-nav nav{justify-content:center;gap:clamp(14px,2.6vw,44px);overflow-x:auto}

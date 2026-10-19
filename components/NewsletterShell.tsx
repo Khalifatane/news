@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import mastheadLogo from '../Sunu Ndar 02.png'
 
 export function NewsletterHeader({name = 'Sunu Ndar', categories = []}: {name?: string; categories?: any[]}) {
   const date = new Intl.DateTimeFormat('fr-SN', {
@@ -33,7 +32,8 @@ export function NewsletterHeader({name = 'Sunu Ndar', categories = []}: {name?: 
       <div className="news-masthead">
         <p>Le journal de Saint-Louis</p>
         <Link href="/" className="brand masthead-logo" aria-label={`${name}, accueil`}>
-          <Image src={mastheadLogo} alt="" width={1902} height={827} preload />
+          <Image src="/hero0.png" alt="" width={977} height={214} preload />
+          <Image src="/hero1.jpg" alt="" width={977} height={120} preload />
         </Link>
       </div>
       <div className="news-primary-nav">
