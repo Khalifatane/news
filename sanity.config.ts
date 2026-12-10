@@ -15,6 +15,7 @@ import project from '@/sanity/schemas/documents/project'
 import article from '@/sanity/schemas/documents/article'
 import author from '@/sanity/schemas/documents/author'
 import category from '@/sanity/schemas/documents/category'
+import comment from '@/sanity/schemas/documents/comment'
 import duration from '@/sanity/schemas/objects/duration'
 import milestone from '@/sanity/schemas/objects/milestone'
 import timeline from '@/sanity/schemas/objects/timeline'
@@ -53,6 +54,7 @@ export default defineConfig({
       article,
       author,
       category,
+      comment,
       // Objects
       milestone,
       timeline,

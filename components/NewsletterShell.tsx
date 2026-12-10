@@ -29,12 +29,29 @@ export function NewsletterHeader({name = 'Sunu Ndar', categories = []}: {name?: 
           <Link href="/category/sport">Sport</Link>
         </nav>
       </div>
-      <div className="news-masthead">
+      <div className="news-journal-label">
         <p>Le journal de Saint-Louis</p>
+      </div>
+      <div className="news-masthead">
+        <p className="masthead-description masthead-description--left">
+          We share news and insights on Saint-Louis’s culture, heritage, creative industries, and digital innovation.
+        </p>
         <Link href="/" className="brand masthead-logo" aria-label={`${name}, accueil`}>
-          <Image src="/hero0.png" alt="" width={977} height={214} preload />
-          <Image src="/hero1.jpg" alt="" width={977} height={120} preload />
+          <span>{name}</span>
         </Link>
+        <p className="masthead-description masthead-description--right">
+          Sunu Ndar is a programme of the Olympe des Arts association.
+        </p>
+      </div>
+      <div className="news-hero">
+        <Image
+          src="/hero1.jpg"
+          alt="Coastal landscape"
+          width={977}
+          height={120}
+          priority
+          sizes="(max-width: 1100px) 100vw, 1100px"
+        />
       </div>
       <div className="news-primary-nav">
         <nav aria-label="Navigation principale">

@@ -20,9 +20,12 @@ async function CachedHome({perspective, stega}: DynamicFetchOptions) {
   const articles = Array.isArray(value.latest) && value.latest.length ? value.latest.filter(Boolean) : fallbackArticles
   const featured = Array.isArray(home.featured) && home.featured.filter(Boolean).length ? home.featured.filter(Boolean) : articles.slice(0, 3)
   const hero = featured[0] || articles[0] || fallbackArticles[0]
-  const secondary = home.secondary || featured[1] || articles[1] || fallbackArticles[1]
-  const next = featured[1] || secondary || articles[1] || fallbackArticles[1]
   const trending = Array.isArray(home.trending) && home.trending.filter(Boolean).length ? home.trending.filter(Boolean) : articles.slice(2, 8)
+  const storyKey = (article: any) => article?._id || article?.slug || article?.title
+  const heroKey = storyKey(hero)
+  const next = [featured[1], home.secondary, ...articles].find((article) => article && storyKey(article) !== heroKey)
+  const nextKey = storyKey(next)
+  const stripStory = articles.find((article: any) => storyKey(article) !== heroKey && storyKey(article) !== nextKey)
   const publicationName = home.publicationName || 'Sunu Ndar'
   const latestCount = Number(home.latestCount) || 8
 
@@ -51,34 +54,38 @@ async function CachedHome({perspective, stega}: DynamicFetchOptions) {
       <StoryMarquee stories={articles} />
       <main className="newsletter-main">
         <section className="feature-grid">
-          <Link href={href(hero)} className="hero-card">
-            {hero?.coverImage && <NewsletterImage image={hero.coverImage} alt={hero.title || 'Story cover'} className="card-image" />}
-            <div className="image-shade" />
-            <div className="hero-copy">
-              <span>{hero?.category?.title || 'World'}</span>
-              <h1>{hero?.title || 'Untitled story'}</h1>
-              <small>{byline(hero)}</small>
-            </div>
-          </Link>
+          <div className="feature-lead-column">
+            <Link href={href(hero)} className="hero-card">
+              {hero?.coverImage && <NewsletterImage image={hero.coverImage} alt={hero.title || 'Story cover'} className="card-image" />}
+              <div className="image-shade" />
+              <div className="hero-copy">
+                <span>{hero?.category?.title || 'World'}</span>
+                <h1>{hero?.title || 'Untitled story'}</h1>
+                <small>{byline(hero)}</small>
+              </div>
+            </Link>
+            {stripStory && (
+              <Link href={href(stripStory)} className="lead-strip">
+                <div className="lead-strip-copy">
+                  <h2>{stripStory.title}</h2>
+                  <p>{stripStory.excerpt}</p>
+                </div>
+                {stripStory.coverImage && (
+                  <NewsletterImage image={stripStory.coverImage} alt={stripStory.title || 'Story cover'} className="lead-strip-image" />
+                )}
+              </Link>
+            )}
+          </div>
           <div className="feature-side">
             {next && (
               <Link href={href(next)} className="side-story side-story--feature">
-                <div className="side-story-media">
-                  {next.coverImage && <NewsletterImage image={next.coverImage} alt={next.title || 'Story cover'} className="card-image" />}
-                </div>
                 <div className="side-story-copy">
                   <p>{next.excerpt}</p>
-                  <h2>{next.title}</h2>
                 </div>
-              </Link>
-            )}
-            {secondary && (
-              <Link href={href(secondary)} className="trend-item trend-item--feature">
-                {secondary.coverImage && <NewsletterImage image={secondary.coverImage} alt={secondary.title || 'Story cover'} className="card-image" />}
-                <div>
-                  <h3>{secondary.title}</h3>
-                  <p>{secondary.excerpt}</p>
-                  <small>{byline(secondary)}</small>
+                <div className="side-story-media">
+                  {next.coverImage && <NewsletterImage image={next.coverImage} alt={next.title || 'Story cover'} className="card-image" />}
+                  <div className="side-story-image-shade" />
+                  <h2>{next.title}</h2>
                 </div>
               </Link>
             )}

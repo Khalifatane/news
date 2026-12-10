@@ -57,6 +57,34 @@ export type Milestone = {
   duration?: Duration;
 };
 
+export type ArticleReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "article";
+};
+
+export type CommentReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "comment";
+};
+
+export type Comment = {
+  _id: string;
+  _type: "comment";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  article?: ArticleReference;
+  authorName?: string;
+  body?: string;
+  parent?: CommentReference;
+  likes?: number;
+  dislikes?: number;
+};
+
 export type CategoryReference = {
   _ref: string;
   _type: "reference";
@@ -530,6 +558,9 @@ export type AllSanitySchemaTypes =
   | Timeline
   | SanityImageAssetReference
   | Milestone
+  | ArticleReference
+  | CommentReference
+  | Comment
   | CategoryReference
   | AuthorReference
   | Article
@@ -886,7 +917,7 @@ export type NewsletterHomeQueryResult = {
 
 // Source: sanity/lib/newsletter.ts
 // Variable: articleQuery
-// Query: *[_type == "article" && slug.current == $slug][0]{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}, body[]{..., _type == "inlineImage" => {..., image{..., asset->{_id, url}}}}, seoTitle, seoDescription}
+// Query: *[_type == "article" && slug.current == $slug][0]{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}, body[]{..., _type == "inlineImage" => {..., image{..., asset->{_id, url}}}}, seoTitle, seoDescription, "comments": *[_type == "comment" && article._ref == ^._id && !defined(parent)] | order(_createdAt desc){_id, authorName, body, likes, dislikes, _createdAt, "replies": *[_type == "comment" && parent._ref == ^._id] | order(_createdAt asc){_id, authorName, body, likes, dislikes, _createdAt, "replyingTo": parent->authorName}}}
 export type ArticleQueryResult = {
   _id: string;
   title: string | null;
@@ -975,6 +1006,23 @@ export type ArticleQueryResult = {
   > | null;
   seoTitle: string | null;
   seoDescription: string | null;
+  comments: Array<{
+    _id: string;
+    authorName: string | null;
+    body: string | null;
+    likes: number | null;
+    dislikes: number | null;
+    _createdAt: string;
+    replies: Array<{
+      _id: string;
+      authorName: string | null;
+      body: string | null;
+      likes: number | null;
+      dislikes: number | null;
+      _createdAt: string;
+      replyingTo: string | null;
+    }>;
+  }>;
 } | null;
 
 // Source: sanity/lib/queries.ts
@@ -1047,7 +1095,7 @@ declare global {
     '\n    *[_type == "project" && slug.current == $slug][0] {\n      _id,\n      _type,\n      client,\n      coverImage,\n      description,\n      duration,\n      overview,\n      site,\n      "slug": slug.current,\n      tags,\n      title,\n    }\n  ': ProjectSlugPageQueryResult;
     '*[_type == "article" && defined(slug.current) && (title match $term || excerpt match $term || pt::text(body) match $term)] | order(publishedAt desc)[0...30]{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}}': SearchQueryResult;
     '{"home": *[_type == "newsletterHome"][0]{_id, publicationName, heroTitle, heroSubtitle, heroLink, heroImage{..., asset->{_id, url, metadata{lqip}}}, latestCount, footerLinks, "categories": navigationCategories[]->{_id, title, "slug": slug.current}, "featured": featuredStories[]->{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}}, "secondary": secondaryStory->{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}}, "trending": trendingStories[]->{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}}}, "settings": *[_type == "settings"][0]{tickerEnabled, "tickerItems": tickerItems[]{_key, symbol, price, change, direction}}, "latest": *[_type == "article" && defined(slug.current)] | order(publishedAt desc)[0...12]{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}}, "categories": *[_type == "category"] | order(order asc, title asc){_id, title, "slug": slug.current}}': NewsletterHomeQueryResult;
-    '*[_type == "article" && slug.current == $slug][0]{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}, body[]{..., _type == "inlineImage" => {..., image{..., asset->{_id, url}}}}, seoTitle, seoDescription}': ArticleQueryResult;
+    '*[_type == "article" && slug.current == $slug][0]{_id, title, excerpt, featured, trending, publishedAt, readingTime, "slug": slug.current, coverImage{..., asset->{_id, url, metadata{lqip}}}, category->{_id, title, "slug": slug.current}, author->{_id, name, image{..., asset->{_id, url}}}, body[]{..., _type == "inlineImage" => {..., image{..., asset->{_id, url}}}}, seoTitle, seoDescription, "comments": *[_type == "comment" && article._ref == ^._id && !defined(parent)] | order(_createdAt desc){_id, authorName, body, likes, dislikes, _createdAt, "replies": *[_type == "comment" && parent._ref == ^._id] | order(_createdAt asc){_id, authorName, body, likes, dislikes, _createdAt, "replyingTo": parent->authorName}}}': ArticleQueryResult;
     '\n  *[_type == "settings"][0]{\n    _id,\n    _type,\n    footer,\n    menuItems[]{\n      _key,\n      ...@->{\n        _type,\n        "slug": slug.current,\n        title\n      }\n    },\n    ogImage,\n  }\n': SettingsQueryResult;
     '\n  *[_type == $type && defined(slug.current)]{"slug": slug.current}\n': SlugsByTypeQueryResult;
   }

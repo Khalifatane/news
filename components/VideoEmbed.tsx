@@ -66,16 +66,18 @@ export function VideoEmbed({url, caption, captionsUrl}: {url?: string; caption?:
             Your browser does not support the video element.
           </video>
         ) : (
+          /* oxlint-disable react/iframe-missing-sandbox -- Video sources are restricted to external YouTube and Vimeo origins. */
           <iframe
             className="absolute inset-0 h-full w-full border-0"
             src={source.src}
             title={title}
             loading="lazy"
-            sandbox="allow-scripts allow-presentation"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
           />
+          /* oxlint-enable react/iframe-missing-sandbox */
         )}
       </div>
       {caption && <figcaption className="font-sans text-sm text-gray-600">{caption}</figcaption>}
