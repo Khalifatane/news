@@ -61,7 +61,10 @@ async function CachedHome({perspective, stega}: DynamicFetchOptions) {
               <div className="hero-copy">
                 <span>{hero?.category?.title || 'World'}</span>
                 <h1>{hero?.title || 'Untitled story'}</h1>
-                <small>{byline(hero)}</small>
+                <div className="hero-copy-meta">
+                  {hero?.author?.name && <small>By {hero.author.name}</small>}
+                  <small>{dateLabel(hero)}</small>
+                </div>
               </div>
             </Link>
             {stripStory && (
@@ -110,7 +113,10 @@ async function CachedHome({perspective, stega}: DynamicFetchOptions) {
                 <div>
                   <h3>{article.title}</h3>
                   <p>{article.excerpt}</p>
-                  <small>{byline(article)}</small>
+                  <div className="trend-item-meta">
+                    <small>{article.author?.name ? `By ${article.author.name}` : ''}</small>
+                    <small>{article.publishedAt ? new Date(article.publishedAt).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 'Today'}</small>
+                  </div>
                 </div>
               </Link>
             ))}
@@ -122,6 +128,23 @@ async function CachedHome({perspective, stega}: DynamicFetchOptions) {
   )
 }
 function href(article: any) { return article?.slug ? `/articles/${article.slug}` : '#' }
-function byline(article: any) { return `${article?.author?.name ? `By ${article.author.name} · ` : ''}${article?.publishedAt ? new Date(article.publishedAt).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 'Today'}` }
-function ArticleCard({article, index}: any) { return <article className={`latest-card ${index % 3 === 0 ? 'image-card' : ''}`}><Link href={href(article)}>{index % 3 === 0 && <NewsletterImage image={article.coverImage} alt={article.title} className="card-image" index={index}/>}<div className="latest-copy"><h3>{article.title}</h3><small>{byline(article)}</small><p>{article.excerpt}</p></div></Link></article> }
+function dateLabel(article: any) { return article?.publishedAt ? new Date(article.publishedAt).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : 'Today' }
+function ArticleCard({article, index}: any) {
+  const imageCard = index % 3 === 0
+  return (
+    <article className={`latest-card ${imageCard ? 'image-card' : ''}`}>
+      <Link href={href(article)}>
+        {imageCard && <NewsletterImage image={article.coverImage} alt={article.title} className="card-image" index={index} />}
+        <div className="latest-copy">
+          <div className="latest-copy-heading">
+            <h3>{article.title}</h3>
+            <small className="latest-card-meta">{article.author?.name && <span>By {article.author.name}</span>}<span>{dateLabel(article)}</span></small>
+          </div>
+          {!imageCard && <hr className="latest-card-divider" aria-hidden="true" />}
+          <p>{article.excerpt}</p>
+        </div>
+      </Link>
+    </article>
+  )
+}
 const fallbackArticles: any[] = [{slug:'furor-over-chinese-spy-balloon',title:'Furor Over Chinese Spy Balloon Leads to a Diplomatic Crisis',excerpt:'The Pentagon called the object an intelligence gathering balloon after it crossed into American airspace.',category:{title:'World'},author:{name:'Bruce Marlow'}},{slug:'more-airports-use-greener-glide',title:'More Airports to Use Greener ‘Glide’ Approach to Landing',excerpt:'A quieter, more efficient route toward cleaner air travel.',category:{title:'Climate'},author:{name:'Ginny Dennis'}},{slug:'new-ways-to-see-the-world',title:'The New Ways to See the World',excerpt:'Big stories and ideas shaping the week ahead.',category:{title:'Travel'},author:{name:'Ginny Dennis'}},{slug:'london-to-istanbul-by-train',title:'London to Istanbul by train: This 10-day rail adventure is a slow traveller’s dream',excerpt:'Romantic cross-European train journeys have long been associated with the Orient Express.',category:{title:'Travel'},author:{name:'Ginny Dennis'}},{slug:'food-for-weeknights',title:'10 ways to streamline meal prep for more efficient weeknight cooking',excerpt:'Simple seasonal ideas for a lighter routine.',category:{title:'Food'},author:{name:'Ginny Dennis'}},{slug:'markets-and-trade',title:'Oil prices slip again as spectre of trade war concerns haunts market',excerpt:'Markets brace for another volatile week.',category:{title:'Business'},author:{name:'Ginny Dennis'}}]

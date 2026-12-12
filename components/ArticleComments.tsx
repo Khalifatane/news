@@ -260,7 +260,10 @@ export function ArticleComments({articleId, initialComments}: {articleId: string
             <p className="comments-eyebrow">Letters</p>
             <h2 className="discussion-title" id="discussion-heading">The discussion</h2>
           </div>
-          <span className="comments-total" aria-label={`${commentCount} comments`}>{commentCount} comments</span>
+          <span className="comments-total" aria-label={`${commentCount} comments`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.4-4.3A7.5 7.5 0 1 1 20 11.5Z" /></svg>
+            {commentCount} comments
+          </span>
         </div>
         <p className="comments-description">Share your perspective and join the conversation.</p>
       </header>
@@ -268,39 +271,51 @@ export function ArticleComments({articleId, initialComments}: {articleId: string
       <div className="comments-content">
         <div className="comments-main">
           <form className="comment-send" onSubmit={(event) => submitComment(event)}>
-            <h3 className="comment-form-title">Share your view</h3>
-            <div className="comment-compose-fields">
-              <input
-                className="comment-name-input"
-                type="text"
-                aria-label="Your name"
-                autoComplete="name"
-                value={authorName}
-                onChange={(event) => setAuthorName(event.target.value)}
-                placeholder="Name"
-                required
-                minLength={2}
-                maxLength={60}
-              />
-              <textarea
-                value={body}
-                onChange={(event) => setBody(event.target.value)}
-                placeholder="What does this bring to mind?"
-                aria-label="Add a comment"
-                required
-                minLength={2}
-                maxLength={2000}
-              />
+            <h3 className="comment-form-title">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.4-4.3A7.5 7.5 0 1 1 20 11.5Z" /></svg>
+              <span>Share your view</span>
+            </h3>
+            <div className="comment-compose-fields comment-compose-fields--main">
+              <div className="comment-compose-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>
+                <input
+                  className="comment-name-input"
+                  type="text"
+                  aria-label="Your name"
+                  autoComplete="name"
+                  value={authorName}
+                  onChange={(event) => setAuthorName(event.target.value)}
+                  placeholder="Name"
+                  required
+                  minLength={2}
+                  maxLength={60}
+                />
+              </div>
+              <div className="comment-compose-field comment-compose-field--textarea">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z" /></svg>
+                <textarea
+                  value={body}
+                  onChange={(event) => setBody(event.target.value)}
+                  placeholder="What does this bring to mind?"
+                  aria-label="Add a comment"
+                  required
+                  minLength={2}
+                  maxLength={2000}
+                />
+              </div>
             </div>
             <button type="submit" disabled={submitting}>
               {submitting ? 'Posting...' : 'Post comment'}
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10m-4-4 4 4-4 4" /></svg>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="M22 2 11 13" /></svg>
             </button>
           </form>
           {error && <p className="comment-error" role="alert">{error}</p>}
 
           <div className="comment-toolbar">
-            <h3>All comments</h3>
+            <h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.4-4.3A7.5 7.5 0 1 1 20 11.5Z" /></svg>
+              <span>All comments</span>
+            </h3>
             <fieldset className="comment-sort">
               <legend className="sr-only">Sort comments</legend>
               {(['top', 'newest'] as const).map((mode) => (
@@ -311,6 +326,11 @@ export function ArticleComments({articleId, initialComments}: {articleId: string
                   aria-pressed={sortMode === mode}
                   onClick={() => setSortMode(mode)}
                 >
+                  {mode === 'top' ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2c.4 3.2-2.7 4.7-2.7 7.3 0 1.2.7 2 1.6 2.5-.1-1.6 1-2.8 2.2-3.7 2.4 2 3.8 4.1 3.8 7a5.4 5.4 0 0 1-10.8 0c0-2.4 1.1-4.4 3.1-6.3C9.4 13 7 14.5 7 17.1a5 5 0 0 0 10 0C17 10.2 12.5 8.4 12.5 2Z" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                  )}
                   {mode === 'top' ? 'Top' : 'Newest'}
                 </button>
               ))}
@@ -391,7 +411,10 @@ export function ArticleComments({articleId, initialComments}: {articleId: string
         </div>
 
         <aside className="comments-aside">
-          <h3>House rules</h3>
+          <h3>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 11v5m0-8h.01" /></svg>
+            <span>House rules</span>
+          </h3>
           <p>Be kind, stay curious, and make room for a different point of view.</p>
           <p>Keep comments respectful and relevant to the article.</p>
         </aside>

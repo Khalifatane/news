@@ -15,26 +15,43 @@ export default async function CategoryPage({params}: PageProps<'/category/[slug]
   const value: any = data || {}
   const home: any = (homeData as any)?.home || {}
   const cats = home.categories || (homeData as any)?.categories || []
+  const categoryTitle = value.category?.title || 'Actualités'
 
   return (
-    <>
-      <NewsletterHeader name={home.publicationName} categories={cats} />
-      <main className="listing-page">
-        <p className="eyebrow">Category</p>
-        <h1>{value.category?.title || 'Stories'}</h1>
-        <div className="listing-grid">
+    <div className="category-layout">
+      <NewsletterHeader name={home.publicationName} categories={cats} variant="category" />
+      <main className="listing-page category-page">
+        <header className="category-page-heading">
+          <div>
+            <p className="eyebrow">Rubrique</p>
+            <h1>{categoryTitle}</h1>
+          </div>
+          <p className="category-page-description">
+            Actualités, analyses et décryptages essentiels de la rubrique {categoryTitle.toLowerCase()}.
+          </p>
+        </header>
+        <div className="listing-grid category-grid">
           {(value.articles || []).map((article: any, index: number) => (
-            <Link href={`/articles/${article.slug}`} className="listing-card" key={article._id}>
-              <NewsletterImage image={article.coverImage} alt={article.title} index={index} />
-              <p>{article.category?.title}</p>
-              <h2>{article.title}</h2>
-              <small>{article.excerpt}</small>
+            <Link href={`/articles/${article.slug}`} className="listing-card category-card" key={article._id}>
+              <span className="category-card-media">
+                <NewsletterImage image={article.coverImage} alt={article.title} index={index} className="category-card-photo" />
+                <span className="category-card-mark" aria-hidden="true" />
+              </span>
+              <div className="category-card-content">
+                <p className="category-card-kicker">{article.category?.title || categoryTitle}</p>
+                <h2>{article.title}</h2>
+                {article.excerpt && <p className="category-card-excerpt">{article.excerpt}</p>}
+                <span className="category-card-meta">
+                  <small>{article.author?.name ? `Par ${article.author.name}` : 'Rédaction'}</small>
+                  <small>{article.readingTime || 3} min</small>
+                </span>
+              </div>
             </Link>
           ))}
         </div>
-        {!value.articles?.length && <p>No published stories in this category yet.</p>}
+        {!value.articles?.length && <p className="category-page-empty">Aucun article publié dans cette rubrique pour le moment.</p>}
       </main>
       <NewsletterFooter name={home.publicationName} categories={cats} links={home.footerLinks} />
-    </>
+    </div>
   )
 }
