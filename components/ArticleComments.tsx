@@ -413,10 +413,10 @@ export function ArticleComments({articleId, initialComments}: {articleId: string
         <aside className="comments-aside">
           <h3>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 11v5m0-8h.01" /></svg>
-            <span>House rules</span>
+            <span>Règles communautaires</span>
           </h3>
-          <p>Be kind, stay curious, and make room for a different point of view.</p>
-          <p>Keep comments respectful and relevant to the article.</p>
+          <p>Faites preuve de bienveillance, gardez l’esprit ouvert et accueillez les points de vue différents.</p>
+          <p>Veillez à ce que les commentaires restent respectueux et pertinents par rapport à l’article.</p>
         </aside>
       </div>
     </section>

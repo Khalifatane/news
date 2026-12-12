@@ -6,6 +6,7 @@ import {notFound} from 'next/navigation'
 import {CustomPortableText} from '@/components/CustomPortableText'
 import {Header} from '@/components/Header'
 import ImageBox from '@/components/ImageBox'
+import {NewsletterHeader} from '@/components/NewsletterShell'
 import {studioUrl} from '@/sanity/lib/api'
 import {
   getDynamicFetchOptions,
@@ -109,6 +110,7 @@ async function CachedProjectSlugPage({
 
   return (
     <div className="space-y-6" data-testid="project-content">
+      <NewsletterHeader />
       {/* Header */}
       <Header
         id={data?._id || null}

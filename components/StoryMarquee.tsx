@@ -68,8 +68,8 @@ export function StoryMarquee({stories}: {stories: Story[]}) {
   return (
     <section className="story-marquee" aria-labelledby="story-marquee-title">
       <div className="story-marquee-heading">
-        <p className="eyebrow">From the newsroom</p>
-        <h2 id="story-marquee-title">Stories worth your time</h2>
+        <p className="eyebrow">Depuis la rédaction</p>
+        <h2 id="story-marquee-title">Des récits qui méritent votre attention</h2>
       </div>
       <MarqueeRow stories={firstRow} />
       <MarqueeRow stories={secondRow.length ? secondRow : firstRow} reverse />

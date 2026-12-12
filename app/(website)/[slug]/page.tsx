@@ -4,6 +4,7 @@ import {notFound} from 'next/navigation'
 
 import {CustomPortableText} from '@/components/CustomPortableText'
 import {Header} from '@/components/Header'
+import {NewsletterHeader} from '@/components/NewsletterShell'
 import {
   getDynamicFetchOptions,
   sanityFetch,
@@ -80,6 +81,7 @@ async function CachedSlugPage({
 
   return (
     <>
+      <NewsletterHeader />
       {/* Header */}
       <Header
         id={data?._id || null}
