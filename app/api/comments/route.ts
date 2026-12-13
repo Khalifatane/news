@@ -1,15 +1,17 @@
-import {createClient} from 'next-sanity'
 import {NextResponse} from 'next/server'
 
-import {apiVersion, dataset, projectId} from '@/sanity/lib/api'
+import {getSanityClient} from '@/sanity/lib/api'
 
-const writeClient = createClient({
-  projectId,
-  dataset,
-  apiVersion,
-  useCdn: false,
-  token: process.env.SANITY_API_WRITE_TOKEN,
-})
+function getWriteClient() {
+  return getSanityClient({useCdn: false, token: process.env.SANITY_API_WRITE_TOKEN})
+}
+
+function configurationError(error: unknown) {
+  return NextResponse.json(
+    {error: error instanceof Error ? error.message : 'Sanity is not configured.'},
+    {status: 500},
+  )
+}
 
 export async function POST(request: Request) {
   if (!process.env.SANITY_API_WRITE_TOKEN) {
@@ -33,6 +35,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    const writeClient = getWriteClient()
     const comment = await writeClient.create({
       _type: 'comment',
       article: {_type: 'reference', _ref: articleId},
@@ -43,7 +46,10 @@ export async function POST(request: Request) {
       ...(parentId ? {parent: {_type: 'reference', _ref: parentId}} : {}),
     })
     return NextResponse.json(comment, {status: 201})
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Missing required Sanity env vars:')) {
+      return configurationError(error)
+    }
     return NextResponse.json({error: 'Could not publish the comment.'}, {status: 500})
   }
 }
@@ -51,6 +57,13 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   if (!process.env.SANITY_API_WRITE_TOKEN) {
     return NextResponse.json({error: 'Comment voting is not configured.'}, {status: 503})
+  }
+
+  let writeClient: ReturnType<typeof getWriteClient>
+  try {
+    writeClient = getWriteClient()
+  } catch (error) {
+    return configurationError(error)
   }
 
   const body = await request.json()
@@ -105,9 +118,13 @@ export async function DELETE(request: Request) {
   }
 
   try {
+    const writeClient = getWriteClient()
     await writeClient.delete(commentId)
     return NextResponse.json({deleted: true})
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith('Missing required Sanity env vars:')) {
+      return configurationError(error)
+    }
     return NextResponse.json({error: 'Could not delete the comment.'}, {status: 500})
   }
 }

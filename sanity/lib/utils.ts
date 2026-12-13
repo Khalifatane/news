@@ -1,11 +1,11 @@
 import {createImageUrlBuilder, type SanityImageSource} from '@sanity/image-url'
 
-import {dataset, projectId} from '@/sanity/lib/api'
+import {getSanityConfig} from '@/sanity/lib/api'
 
-const imageBuilder = createImageUrlBuilder({
-  projectId: projectId || '',
-  dataset: dataset || '',
-})
+function getImageBuilder() {
+  const {projectId, dataset} = getSanityConfig()
+  return createImageUrlBuilder({projectId, dataset})
+}
 
 export const urlForImage = (source: SanityImageSource | null | undefined) => {
   if (!source) {
@@ -27,7 +27,7 @@ export const urlForImage = (source: SanityImageSource | null | undefined) => {
     return undefined
   }
 
-  return imageBuilder?.image(source).auto('format').fit('max')
+  return getImageBuilder().image(source).auto('format').fit('max')
 }
 
 export function urlForOpenGraphImage(image: SanityImageSource | null | undefined) {

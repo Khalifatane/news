@@ -3,25 +3,29 @@
  * Importing other npm packages here could lead to needlessly increasing the client bundle size, or end up in a server-only function that don't need it.
  */
 
-export const dataset = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_DATASET,
-  'Missing environment variable: NEXT_PUBLIC_SANITY_DATASET',
-)
-
-export const projectId = assertValue(
-  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
-  'Missing environment variable: NEXT_PUBLIC_SANITY_PROJECT_ID',
-)
+import {createClient, type ClientConfig} from '@sanity/client'
 
 // see https://www.sanity.io/docs/api-versioning for how versioning works
 export const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2025-02-27'
 
-function assertValue<T>(v: T | undefined, errorMessage: string): T {
-  if (v === undefined) {
-    throw new Error(errorMessage)
+export function getSanityConfig() {
+  const missing = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'NEXT_PUBLIC_SANITY_DATASET'].filter(
+    (name) => !process.env[name],
+  )
+
+  if (missing.length > 0) {
+    throw new Error(`Missing required Sanity env vars: ${missing.join(', ')}`)
   }
 
-  return v
+  return {
+    projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
+    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
+    apiVersion,
+  }
+}
+
+export function getSanityClient(options: ClientConfig = {}) {
+  return createClient({...getSanityConfig(), ...options})
 }
 /**
  * Used to configure edit intent links, for Presentation Mode, as well as to configure where the Studio is mounted in the router.

@@ -8,7 +8,7 @@ import {FinanceTicker} from '@/components/FinanceTicker'
 import {getDynamicFetchOptions, sanityFetch, type DynamicFetchOptions} from '@/sanity/lib/live'
 import {newsletterHomeQuery} from '@/sanity/lib/newsletter'
 
-export default async function IndexPage() { const {isEnabled} = await draftMode(); return isEnabled ? <Suspense><DynamicHome/></Suspense> : <CachedHome perspective="published" stega={false}/> }
+export default async function IndexPage() { 'use cache'; const {isEnabled} = await draftMode(); return isEnabled ? <Suspense><DynamicHome/></Suspense> : <CachedHome perspective="published" stega={false}/> }
 async function DynamicHome() { const props = await getDynamicFetchOptions(); return <CachedHome {...props}/> }
 async function CachedHome({perspective, stega}: DynamicFetchOptions) {
   'use cache'

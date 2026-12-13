@@ -7,7 +7,7 @@ import {unsplashImageAsset} from 'sanity-plugin-asset-source-unsplash'
 import {presentationTool} from 'sanity/presentation'
 import {structureTool} from 'sanity/structure'
 
-import {apiVersion, dataset, projectId, studioUrl} from '@/sanity/lib/api'
+import {apiVersion, getSanityConfig, studioUrl} from '@/sanity/lib/api'
 import * as resolve from '@/sanity/plugins/resolve'
 import {pageStructure} from '@/sanity/plugins/settings'
 import page from '@/sanity/schemas/documents/page'
@@ -27,6 +27,7 @@ import settings from '@/sanity/schemas/singletons/settings'
  */
 const title =
   process.env.NEXT_PUBLIC_SANITY_PROJECT_TITLE || 'Next.js Personal Website with Sanity.io'
+const {dataset, projectId} = getSanityConfig()
 
 /**
  * Singleton documents, registered with the first-class singletons API (beta, Studio >= 6.17.0).

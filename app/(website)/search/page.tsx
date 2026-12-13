@@ -1,14 +1,22 @@
-import Link from 'next/link'
 import {defineQuery} from 'next-sanity'
+import Link from 'next/link'
+import {Suspense} from 'react'
+
 import {NewsletterImage} from '@/components/NewsletterImage'
 import {NewsletterFooter, NewsletterHeader} from '@/components/NewsletterShell'
 import {sanityFetch} from '@/sanity/lib/live'
 import {articleCardFields, newsletterHomeQuery} from '@/sanity/lib/newsletter'
-const searchQuery = defineQuery(`*[_type == "article" && defined(slug.current) && (title match $term || excerpt match $term || pt::text(body) match $term)] | order(publishedAt desc)[0...30]{${articleCardFields}}`)
-export default async function SearchPage({searchParams}: PageProps<'/search'>) {
-  const {q = ''} = await searchParams
-
-  return <SearchResults q={Array.isArray(q) ? q[0] ?? '' : q} />
+const searchQuery = defineQuery(
+  `*[_type == "article" && defined(slug.current) && (title match $term || excerpt match $term || pt::text(body) match $term)] | order(publishedAt desc)[0...30]{${articleCardFields}}`,
+)
+export default function SearchPage({searchParams}: PageProps<'/search'>) {
+  return (
+    <Suspense fallback={null}>
+      {searchParams.then(({q = ''}) => (
+        <SearchResults q={Array.isArray(q) ? (q[0] ?? '') : q} />
+      ))}
+    </Suspense>
+  )
 }
 
 async function SearchResults({q}: {q: string}) {
@@ -32,7 +40,7 @@ async function SearchResults({q}: {q: string}) {
           <button>Search</button>
         </form>
         <div className="listing-grid">
-          {(articles as any[] || []).map((article, index) => (
+          {((articles as any[]) || []).map((article, index) => (
             <Link href={`/articles/${article.slug}`} className="listing-card" key={article._id}>
               <NewsletterImage image={article.coverImage} alt={article.title} index={index} />
               <p>{article.category?.title}</p>

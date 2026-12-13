@@ -33,7 +33,7 @@ The Studio connects to Sanity Content Lake, which gives you hosted content APIs 
 - [Adding content with Sanity](#adding-content-with-sanity)
   - [Step 1. Publish your first document](#publish-your-first-document)
   - [Step 2. Extending the Sanity schema](#extending-the-sanity-schema)
-- [Deploying your application and inviting editors](<>)
+- [Deploying your application and inviting editors](#deploying-your-application-and-inviting-editors)
   - [Step 1. Deploy Next.js app to Vercel](#deploy-next.js-app-to-vercel)
   - [Step 2. Invite a collaborator](#invite-a-collaborator)
 - [Questions and Answers](#questions-and-answers)
@@ -159,6 +159,21 @@ npx sanity blueprints info
 
 ## Getting Started
 
+### Required environment variables
+
+Copy `.env.example` to `.env.local` and fill in the required values:
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Yes | Sanity project identifier |
+| `NEXT_PUBLIC_SANITY_DATASET` | Yes | Dataset used by the website |
+| `SANITY_API_READ_TOKEN` | Yes | Server-side read access to Sanity |
+| `SANITY_API_WRITE_TOKEN` | Optional | Enables comment submissions, voting, and deletion |
+
+Find the project ID, dataset name, and API tokens in [Sanity Manage](https://www.sanity.io/manage): open the project, select the dataset, then open API settings. Use placeholders locally until you have the real values; never commit tokens.
+
+For Vercel, open **Project → Settings → Environment Variables** and add the three required variables for **Production**, **Preview**, and **Development** as appropriate. Add `SANITY_API_WRITE_TOKEN` if comments are enabled. Redeploy after changing any `NEXT_PUBLIC_` variable because Next.js inlines those values during the build.
+
 ### Installing the template
 
 We will take a look at installing this template with the Sanity CLI, running locally, and lastly deploying to Vercel. If you'd rather start by deploying to Vercel, please instead reference the instructions in [`vercel-installation-instructions.md`](./vercel-installation-instructions.md)
@@ -208,13 +223,17 @@ The schema for the `Post` document type is defined in the `studio/src/schemaType
 
 #### 1. Deploy Next.js app to Vercel
 
-Your app is still only running on your local computer. It's time to deploy and get it into the hands of other content editors.
+Import this repository into Vercel and keep the detected Next.js framework, repository root, and default `npm run build` command. Configure these required environment variables for Production (and Preview if you want working preview deployments):
 
-You have the freedom to deploy your Next.js app to your hosting provider of choice. With Vercel and GitHub being a popular choice, we'll cover the basics of that approach.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | Sanity project used by the site |
+| `NEXT_PUBLIC_SANITY_DATASET` | Sanity dataset used by the site |
+| `SANITY_API_READ_TOKEN` | Server-side access to published Sanity content |
 
-1. Create a GitHub repository from this project. [Learn more](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
-2. Create a new Vercel project and connect it to your Github repository.
-3. Configure your Environment Variables.
+Set `SANITY_API_WRITE_TOKEN` as a secret as well if comment submissions and voting should work. See [`vercel-installation-instructions.md`](./vercel-installation-instructions.md) for the full setup and optional Sanity Live Function configuration.
+
+Do not set `EXPOSE_TESTING_API` on Vercel; it is enabled only by the GitHub Actions test build.
 
 #### 2. Invite a collaborator
 
@@ -243,7 +262,7 @@ You can remove it by deleting the `IntroTemplate` component in `/app/(website)/l
 - [How to query content?][sanity-groq]
 - [What is content modelling?][sanity-content-modelling]
 
-[vercel-deploy]: https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsanity-io%2Ftemplate-nextjs-personal-website&project-name=nextjs-personal-website&repository-name=nextjs-personal-website&demo-title=Personal+Website+with+Built-in+Content+Editing&demo-description=A+Sanity-powered+personal+website+with+built-in+content+editing+and+instant+previews.+Uses+App+Router.&demo-url=https%3A%2F%2Ftemplate-nextjs-personal-website.sanity.build%2F&demo-image=https%3A%2F%2Fuser-images.githubusercontent.com%2F6951139%2F206395107-e58a796d-13a9-400a-94b6-31cb5df054ab.png&products=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22other%22%2C%22productSlug%22%3A%22project%22%2C%22integrationSlug%22%3A%22sanity%22%7D%5D
+[vercel-deploy]: https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FKhalifatane%2Fnews&project-name=sunu-ndar&repository-name=news
 [integration]: https://www.sanity.io/docs/vercel-integration?utm_source=github.com&utm_medium=referral&utm_campaign=nextjs-v3vercelstarter
 [`.env.local.example`]: .env.local.example
 [nextjs]: https://github.com/vercel/next.js

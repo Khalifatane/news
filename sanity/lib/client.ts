@@ -1,8 +1,10 @@
 import {createClient} from 'next-sanity'
 
-import {apiVersion, dataset, projectId, studioUrl} from '@/sanity/lib/api'
+import {apiVersion, getSanityConfig, studioUrl} from '@/sanity/lib/api'
 
-export const client = createClient({
+export function getClient() {
+  const {projectId, dataset} = getSanityConfig()
+  return createClient({
   projectId,
   dataset,
   apiVersion,
@@ -20,4 +22,5 @@ export const client = createClient({
       return props.filterDefault(props)
     },
   },
-})
+  })
+}
