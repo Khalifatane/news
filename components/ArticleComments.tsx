@@ -275,6 +275,7 @@ export function ArticleComments({articleId, initialComments}: {articleId: string
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.4-4.3A7.5 7.5 0 1 1 20 11.5Z" /></svg>
               <span>Share your view</span>
             </h3>
+            <span className="comment-form-avatar" aria-hidden="true">{initialFor(authorName)}</span>
             <div className="comment-compose-fields comment-compose-fields--main">
               <div className="comment-compose-field">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" /></svg>
