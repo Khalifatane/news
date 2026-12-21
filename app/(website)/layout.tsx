@@ -11,8 +11,8 @@ import {handleError} from './client-functions'
 import {DraftModeToast} from './DraftModeToast'
 
 export const metadata: Metadata = {
-  title: {template: '%s | Newsletter', default: 'Newsletter'},
-  description: 'Independent reporting and stories that matter.',
+  title: {template: '%s | Sunu Ndar', default: 'Sunu Ndar'},
+  description: 'Actualités, analyses et reportages indépendants de Saint-Louis et du Sénégal.',
 }
 export const viewport: Viewport = {themeColor: '#03100f'}
 export default async function WebsiteLayout({children}: LayoutProps<'/'>) {
