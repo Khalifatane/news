@@ -9,19 +9,17 @@ import {createClient, type ClientConfig} from '@sanity/client'
 export const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2025-02-27'
 
 export function getSanityConfig() {
-  const missing = ['NEXT_PUBLIC_SANITY_PROJECT_ID', 'NEXT_PUBLIC_SANITY_DATASET'].filter(
-    (name) => !process.env[name],
-  )
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET
 
-  if (missing.length > 0) {
+  if (!projectId || !dataset) {
+    const missing: string[] = []
+    if (!projectId) missing.push('NEXT_PUBLIC_SANITY_PROJECT_ID')
+    if (!dataset) missing.push('NEXT_PUBLIC_SANITY_DATASET')
     throw new Error(`Missing required Sanity env vars: ${missing.join(', ')}`)
   }
 
-  return {
-    projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
-    dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
-    apiVersion,
-  }
+  return {projectId, dataset, apiVersion}
 }
 
 export function getSanityClient(options: ClientConfig = {}) {

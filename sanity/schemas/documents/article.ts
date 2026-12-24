@@ -27,6 +27,17 @@ export default defineType({
     defineField({name: 'body', title: 'Article body', type: 'array', group: 'editorial', of: [defineArrayMember({type: 'block', styles: [{title: 'Normal', value: 'normal'}, {title: 'Heading', value: 'h2'}, {title: 'Quote', value: 'blockquote'}], marks: {annotations: [{name: 'link', type: 'object', title: 'Link', fields: [defineField({name: 'href', title: 'URL', type: 'url'})]}]}}), inlineImage, videoEmbed]}),
     defineField({name: 'featured', title: 'Featured story', type: 'boolean', group: 'editorial', initialValue: false}),
     defineField({name: 'trending', title: 'Trending story', type: 'boolean', group: 'editorial', initialValue: false}),
+    defineField({
+      name: 'marqueeScroll',
+      title: 'Marquee scroll',
+      description: 'Include this article in the homepage story marquee.',
+      type: 'boolean',
+      group: 'editorial',
+      initialValue: true,
+      components: {
+        input: (props) => props.renderDefault({...props, value: props.value ?? true}),
+      },
+    }),
     defineField({name: 'seoTitle', title: 'SEO title', type: 'string', group: 'seo', validation: (rule) => rule.max(60)}),
     defineField({name: 'seoDescription', title: 'SEO description', type: 'text', rows: 3, group: 'seo', validation: (rule) => rule.max(160)}),
   ],

@@ -55,13 +55,15 @@ Published articles are reached at `/articles/<slug>`. Category pages are reached
 
 The homepage has **Featured** and **Trending Headlines** areas. In the Article editor, the **Featured story** and **Trending story** checkboxes are available, but in the current frontend those flags alone do not select the homepage's curated stories.
 
+The Article editor also has a **Marquee scroll** checkbox. New articles are included in the homepage story marquee by default; turn this off to exclude an article. Existing articles without a saved value remain included unless an editor turns the checkbox off.
+
 The frontend is designed to read its homepage selections from a **Newsletter Homepage** document, including **Featured hero stories**, **Secondary featured story**, **Trending stories**, and navigation categories. However, that document type is not currently registered in this project's Studio configuration. As a result, an editor cannot currently manage those curated lists through the Studio. When no homepage selections are available, the homepage falls back to recent published articles; Trending Headlines can therefore show recent stories rather than an explicitly curated list.
 
 To curate these sections, ask the site administrator to register and configure the Newsletter Homepage document in Studio, then provide editorial access to its selection fields. Do not create a new homepage document or change schema/configuration yourself unless you are responsible for the website's code.
 
 ### Market ticker
 
-The homepage market ticker is managed from the **Settings** singleton in Studio. Enable **Show market ticker**, then add items under **Market ticker items**. Each item needs a **Symbol** (up to 100 characters), **Displayed value** (up to 250 characters), **Change text** (up to 100 characters), and **Direction** (Up, Down, or Unchanged). The ticker appears directly below the site header. If there are no complete items, it displays labeled sample values; replace those with verified values in Settings before presenting them as current. Ticker values are entered by editors and are **not live market data**. Turn off **Show market ticker** to hide it.
+The homepage market ticker is managed from the **Settings** singleton in Studio. Enable **Show market ticker**, then add items under **Market ticker items**. Each item needs a **Symbol** (up to 100 characters) and **Displayed value** (up to 250 characters). The ticker appears directly below the site header. If there are no complete items, it displays labeled sample values; replace those with verified values in Settings before presenting them as current. Ticker values are entered by editors and are **not live market data**. Turn off **Show market ticker** to hide it.
 
 ## 7. Review the frontend before and after publishing
 

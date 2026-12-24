@@ -2,38 +2,30 @@ type TickerItem = {
   _key?: string
   symbol?: string
   price?: string
-  change?: string
-  direction?: 'up' | 'down' | 'neutral'
 }
 
 const sampleTickerItems: TickerItem[] = [
-  {symbol: 'ORCL', price: '121.57', change: '+0.50%', direction: 'up'},
-  {symbol: 'NVDA', price: '128.04', change: '-1.20%', direction: 'down'},
-  {symbol: 'AAPL', price: '198.32', change: '+0.31%', direction: 'up'},
-  {symbol: 'MSFT', price: '415.12', change: '-0.08%', direction: 'down'},
-  {symbol: 'GOOGL', price: '175.40', change: '+1.08%', direction: 'up'},
-  {symbol: 'META', price: '585.22', change: '-0.42%', direction: 'down'},
-  {symbol: 'AMZN', price: '178.90', change: '+0.19%', direction: 'up'},
-  {symbol: 'TSLA', price: '248.50', change: '-2.10%', direction: 'down'},
+  {symbol: 'ORCL', price: '121.57'},
+  {symbol: 'NVDA', price: '128.04'},
+  {symbol: 'AAPL', price: '198.32'},
+  {symbol: 'MSFT', price: '415.12'},
+  {symbol: 'GOOGL', price: '175.40'},
+  {symbol: 'META', price: '585.22'},
+  {symbol: 'AMZN', price: '178.90'},
+  {symbol: 'TSLA', price: '248.50'},
 ]
 
 function TickerValue({item}: {item: TickerItem}) {
-  const direction = item.direction || 'neutral'
-
   return (
     <span className="finance-ticker-item">
       <strong>{item.symbol}</strong>
       <span>{item.price}</span>
-      <span className={`finance-ticker-change finance-ticker-${direction}`}>
-        <span className="finance-ticker-indicator" aria-hidden="true" />
-        {item.change}
-      </span>
     </span>
   )
 }
 
 export function FinanceTicker({items, enabled}: {items?: TickerItem[]; enabled?: boolean}) {
-  const configuredItems = items?.filter((item) => item.symbol && item.price && item.change) || []
+  const configuredItems = items?.filter((item) => item.symbol && item.price) || []
   const isSampleData = configuredItems.length === 0
   const tickerItems = isSampleData ? sampleTickerItems : configuredItems
   const repeatedItems = Array.from(

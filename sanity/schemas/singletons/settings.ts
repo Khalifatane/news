@@ -42,7 +42,7 @@ export default defineType({
     defineField({
       name: 'tickerItems',
       title: 'Market ticker items',
-      description: 'Add the symbol, displayed price, change text, and direction for each ticker item.',
+      description: 'Add a symbol and displayed value for each ticker item.',
       type: 'array',
       of: [
         defineArrayMember({
@@ -50,16 +50,8 @@ export default defineType({
           fields: [
             defineField({name: 'symbol', title: 'Symbol', type: 'string', validation: (rule) => rule.required().max(100)}),
             defineField({name: 'price', title: 'Displayed value', type: 'string', validation: (rule) => rule.required().max(250)}),
-            defineField({name: 'change', title: 'Change text', type: 'string', validation: (rule) => rule.required().max(100)}),
-            defineField({
-              name: 'direction',
-              title: 'Direction',
-              type: 'string',
-              options: {list: [{title: 'Up', value: 'up'}, {title: 'Down', value: 'down'}, {title: 'Unchanged', value: 'neutral'}], layout: 'radio'},
-              validation: (rule) => rule.required(),
-            }),
           ],
-          preview: {select: {title: 'symbol', subtitle: 'change'}},
+          preview: {select: {title: 'symbol', subtitle: 'price'}},
         }),
       ],
       validation: (rule) => rule.max(24),

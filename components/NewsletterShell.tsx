@@ -26,9 +26,9 @@ export function NewsletterHeader({name = 'Sunu Ndar', categories = [], variant =
       <div className="news-utility">
         <time dateTime={new Date().toISOString().slice(0, 10)}>{date}</time>
         <nav aria-label="Liens rapides" className="utility-nav">
-          <Link href="/category/film">Film</Link>
-          <Link href="/category/politique">Politique</Link>
-          <Link href="/category/sport">Sport</Link>
+          <Link href="/galerie">Galerie</Link>
+          <Link href="/video">Vidéo</Link>
+          <Link href="/podcast">Podcast</Link>
         </nav>
       </div>
       <div className="news-journal-label">

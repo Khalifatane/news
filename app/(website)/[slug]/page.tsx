@@ -4,7 +4,8 @@ import {notFound} from 'next/navigation'
 
 import {CustomPortableText} from '@/components/CustomPortableText'
 import {Header} from '@/components/Header'
-import {NewsletterHeader} from '@/components/NewsletterShell'
+import {NewsletterFooter, NewsletterHeader} from '@/components/NewsletterShell'
+import {PhotoGallery} from '@/components/PhotoGallery'
 import {
   getDynamicFetchOptions,
   sanityFetch,
@@ -12,7 +13,23 @@ import {
   sanityFetchStaticParams,
   type DynamicFetchOptions,
 } from '@/sanity/lib/live'
+import {galleryPhotosQuery, newsletterHomeQuery, newsletterShellQuery} from '@/sanity/lib/newsletter'
 import {slugsByTypeQuery, type SlugsByTypeQueryParams} from '@/sanity/lib/queries'
+
+const mediaPages: Record<string, {title: string; description: string}> = {
+  galerie: {
+    title: 'Galerie',
+    description: 'Retrouvez les images et reportages photo de Saint-Louis.',
+  },
+  video: {
+    title: 'Vidéo',
+    description: 'Retrouvez les vidéos et reportages de Sunu Ndar.',
+  },
+  podcast: {
+    title: 'Podcast',
+    description: 'Écoutez les podcasts et récits audio de Sunu Ndar.',
+  },
+}
 
 export async function generateStaticParams() {
   const {data} = await sanityFetchStaticParams({
@@ -47,8 +64,8 @@ export async function generateMetadata(
   })
 
   return {
-    title: data?.title,
-    description: data?.overview || (await parent).description,
+    title: data?.title || mediaPages[slug]?.title,
+    description: data?.overview || mediaPages[slug]?.description || (await parent).description,
   }
 }
 
@@ -73,34 +90,57 @@ async function CachedSlugPage({
       "slug": slug.current,
     }
   `)
-  const {data} = await sanityFetch({query: slugPageQuery, params: {slug}, perspective, stega})
+  const homeQuery = slug === 'galerie' ? newsletterShellQuery : newsletterHomeQuery
+  const [{data}, {data: homeData}] = await Promise.all([
+    sanityFetch({query: slugPageQuery, params: {slug}, perspective, stega}),
+    sanityFetch({query: homeQuery, perspective, stega}),
+  ])
 
-  if (!data?._id) notFound()
+  const mediaPage = mediaPages[slug]
+  if (!data?._id && !mediaPage) notFound()
 
   const {body, overview, title} = data ?? {}
+  const value: any = homeData || {}
+  const home = value.home || {}
+  const categories = home.categories || value.categories || []
+  const galleryPhotos =
+    slug === 'galerie'
+      ? (await sanityFetch({query: galleryPhotosQuery, perspective, stega})).data
+      : []
 
   return (
     <>
-      <NewsletterHeader />
-      {/* Header */}
-      <Header
-        id={data?._id || null}
-        type={data?._type || null}
-        path={['overview']}
-        title={title || 'Untitled'}
-        description={overview}
-      />
-
-      {/* Body */}
-      {Array.isArray(body) && (
-        <CustomPortableText
-          id={data?._id || null}
-          type={data?._type || null}
-          path={['body']}
-          paragraphClasses="font-serif max-w-3xl text-gray-600 text-xl"
-          value={body}
-        />
+      <NewsletterHeader name={home.publicationName} categories={categories} />
+      {slug === 'galerie' ? (
+        <PhotoGallery photos={galleryPhotos} />
+      ) : data?._id ? (
+        <>
+          <Header
+            id={data._id}
+            type={data._type}
+            path={['overview']}
+            title={title || 'Untitled'}
+            description={overview}
+          />
+          {Array.isArray(body) && (
+            <CustomPortableText
+              id={data._id}
+              type={data._type}
+              path={['body']}
+              paragraphClasses="font-serif max-w-3xl text-gray-600 text-xl"
+              value={body}
+            />
+          )}
+        </>
+      ) : (
+        <main className="listing-page">
+          <p className="eyebrow">Média</p>
+          <h1>{mediaPage?.title}</h1>
+          <p>{mediaPage?.description}</p>
+          <p>Contenu bientôt disponible.</p>
+        </main>
       )}
+      <NewsletterFooter name={home.publicationName} categories={categories} links={home.footerLinks || []} />
     </>
   )
 }

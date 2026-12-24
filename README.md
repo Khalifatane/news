@@ -1,22 +1,22 @@
-# A Next.js Personal Website with a Native Authoring Experience<!-- omit in toc -->
+# Sunu Ndar — Sanity-powered news magazine<!-- omit in toc -->
 
 [![Deploy with Vercel](https://vercel.com/button)][vercel-deploy]
 
-This starter is a personal website that uses [Next.js][nextjs] for the frontend and [Sanity][sanity-homepage] to handle its content. It runs with [Next.js Cache Components][cache-components] enabled: every page prerenders into a static shell and refreshes on content changes through Sanity Live — no rebuild required. The template comes with a native Sanity Studio that offers features like real-time collaboration and visual editing with live updates using [Presentation][presentation].
+Sunu Ndar is a magazine-style news website built with [Next.js][nextjs] and [Sanity][sanity-homepage]. Editors publish articles, manage authors and categories, curate featured and trending stories, and update the homepage from the Sanity Studio mounted at `/studio`.
 
 The Studio connects to Sanity Content Lake, which gives you hosted content APIs with a flexible query language, on-demand image transformations, powerful patching, and more. You can use this starter to kick-start a personal website or learn these technologies.
 
 ## Features
 
 - Runs on [Next.js Cache Components][cache-components] — pages prerender into a static shell and refresh on content changes through Sanity Live
-- A performant personal website with editable projects
-- A native and customizable authoring environment, accessible on `yourpersonalwebsite.com/studio`
+- Magazine-style homepage with a lead story, secondary stories, latest news, trending headlines, and an editorial ticker
+- Article pages with cover images, Portable Text content, inline images, video embeds, author metadata, related stories, and comments
+- Sanity content models for articles, authors, categories, comments, homepage curation, navigation, footer content, and ticker items
+- Category pages and full-text article search
+- A native and customizable authoring environment, accessible at `/studio`
 - Real-time and collaborative content editing with fine-grained revision history
-- Side-by-side instant content preview that works across your whole site
-- Support for block content and the most advanced custom fields capability in the industry
-- Sanity Live Revalidation; no need to wait for a rebuild to publish new content
-- Free Sanity project with unlimited admin users, free content updates, and pay-as-you-go for API overages
-- A project with starter-friendly and not too heavy-handed TypeScript and Tailwind.css
+- Draft Mode, Presentation, Visual Editing, and Sanity Live updates
+- Responsive editorial UI built with TypeScript, Tailwind CSS, and Next.js App Router
 
 ## Table of Contents
 
@@ -26,38 +26,46 @@ The Studio connects to Sanity Content Lake, which gives you hosted content APIs 
   - [Important files and folders](#important-files-and-folders)
   - [Cache Components](#cache-components)
   - [Sanity Functions: invalidate before the browser refreshes](#sanity-functions-invalidate-before-the-browser-refreshes)
-- [ Getting Started](#configuration)
-  - [Step 1. Initialize template with Sanity CLI](#initialize-template-with-sanity-cli)
+- [Getting Started](#getting-started)
+  - [Step 1. Install and configure the project](#install-and-configure-the-project)
   - [Step 2. Run app locally in development mode](#run-app-locally-in-development-mode)
   - [Step 3. Open the app and sign in to the Studio](#open-the-app-and-sign-in-to-the-studio)
 - [Adding content with Sanity](#adding-content-with-sanity)
-  - [Step 1. Publish your first document](#publish-your-first-document)
-  - [Step 2. Extending the Sanity schema](#extending-the-sanity-schema)
+  - [Step 1. Create the editorial foundations](#step-1-create-the-editorial-foundations)
+  - [Step 2. Publish an article](#step-2-publish-an-article)
+  - [Step 3. Curate the homepage](#step-3-curate-the-homepage)
 - [Deploying your application and inviting editors](#deploying-your-application-and-inviting-editors)
   - [Step 1. Deploy Next.js app to Vercel](#deploy-next.js-app-to-vercel)
   - [Step 2. Invite a collaborator](#invite-a-collaborator)
 - [Questions and Answers](#questions-and-answers)
   - [It doesn't work! Where can I get help?](#it-doesnt-work-where-can-i-get-help)
-  - [How can I remove the "Next steps" block from my personal site?](#how-can-i-remove-the-next-steps-block-from-my-personal-website)
+  - [How can I remove the "Next steps" block?](#how-can-i-remove-the-next-steps-block)
 - [Next steps](#next-steps)
 
 ## Project Overview
 
-| [Personal Website](https://template-nextjs-personal-website.sanity.build/)                                                | [Studio](https://template-nextjs-personal-website.sanity.build/studio)                                                 |
-| ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| ![Personal Website](https://user-images.githubusercontent.com/6951139/206395107-e58a796d-13a9-400a-94b6-31cb5df054ab.png) | ![Sanity Studio](https://user-images.githubusercontent.com/6951139/206395521-8a5f103d-4a0c-4da8-aff5-d2a1961fb2c0.png) |
+The public site is the reader-facing news magazine. The embedded Studio at `/studio` is the editorial workspace for creating, organizing, previewing, and publishing content.
 
 ### Important files and folders
 
 | File(s)                                      | Description                                                                                  |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `sanity.config.ts`                           | Config file for Sanity Studio                                                                |
-| `sanity.cli.ts`                              | Config file for Sanity CLI                                                                   |
+| `sanity.config.ts`                           | Sanity Studio configuration and editorial schema registration                                |
+| `sanity.cli.ts`                              | Sanity CLI configuration                                                                     |
 | `next.config.ts`                             | Enables [Cache Components][cache-components] and sets the default `cacheLife` to Sanity Live |
-| `/app/studio/[[...tool]]/Studio.tsx`         | Where Sanity Studio is mounted                                                               |
+| `/app/studio/[[...index]]/page.tsx`          | Where Sanity Studio is mounted at `/studio`                                                   |
+| `/app/(website)/page.tsx`                    | Magazine homepage with featured, latest, trending, and ticker content                         |
+| `/app/(website)/articles/[slug]/page.tsx`    | Newspaper-style article page                                                                  |
+| `/app/(website)/category/[slug]/page.tsx`    | Category article listing                                                                      |
+| `/app/(website)/search/page.tsx`             | Headline and article-content search                                                           |
 | `/app/api/draft-mode/enable/route.ts`        | Serverless route for triggering Draft mode                                                   |
 | `/app/api/revalidate/route.ts`               | Route handler the Sanity Function calls to expire cache tags before live events are released |
-| `/sanity/schemas`                            | Where Sanity Studio gets its content types from                                              |
+| `/sanity/schemas/documents/article.ts`       | Article headlines, summaries, body, media, authors, categories, SEO, and editorial flags      |
+| `/sanity/schemas/documents/author.ts`        | Author names, biographies, and profile images                                                 |
+| `/sanity/schemas/documents/category.ts`      | News categories and navigation order                                                          |
+| `/sanity/schemas/singletons/home.ts`         | Homepage publication identity and story curation                                               |
+| `/sanity/schemas/singletons/settings.ts`     | Navigation, footer, Open Graph image, and editorial ticker                                     |
+| `/sanity/schemas`                            | Remaining Sanity document and object types                                                    |
 | `/sanity/plugins`                            | Where the advanced Sanity Studio customization is setup                                      |
 | `/sanity/lib/api.ts`,`/sanity/lib/client.ts` | Configuration for the Sanity Content Lake client                                             |
 | `/sanity/lib/live.ts`                        | `sanityFetch`, `sanityFetchMetadata`, `sanityFetchStaticParams`, `getDynamicFetchOptions`    |
@@ -80,9 +88,10 @@ const config: NextConfig = {
 Data fetching follows the three-layer (Page → Dynamic → Cached) pattern from the [`sanity-live-cache-components`](https://github.com/sanity-io/next-sanity/tree/main/skills/sanity-live-cache-components) skill, applied in:
 
 - [`app/(website)/layout.tsx`](<./app/(website)/layout.tsx>) — `Dynamic/CachedNavbar` and `Dynamic/CachedFooter` share a `'use cache'` `fetchSettings` helper
-- [`app/(website)/page.tsx`](<./app/(website)/page.tsx>) — homepage
-- [`app/(website)/[slug]/page.tsx`](<./app/(website)/[slug]/page.tsx>) — dynamic page route
-- [`app/(website)/projects/[slug]/page.tsx`](<./app/(website)/projects/[slug]/page.tsx>) — dynamic project route
+- [`app/(website)/page.tsx`](<./app/(website)/page.tsx>) — magazine homepage
+- [`app/(website)/articles/[slug]/page.tsx`](<./app/(website)/articles/[slug]/page.tsx>) — article route
+- [`app/(website)/category/[slug]/page.tsx`](<./app/(website)/category/[slug]/page.tsx>) — category route
+- [`app/(website)/search/page.tsx`](<./app/(website)/search/page.tsx>) — article search
 
 Every cached leaf takes `perspective` and `stega` as plain props sourced from `getDynamicFetchOptions()`, so Visual Editing overlays and content-release previewing keep working in Draft Mode while the static shell is fully prerendered in production.
 
@@ -174,50 +183,51 @@ Find the project ID, dataset name, and API tokens in [Sanity Manage](https://www
 
 For Vercel, open **Project → Settings → Environment Variables** and add the three required variables for **Production**, **Preview**, and **Development** as appropriate. Add `SANITY_API_WRITE_TOKEN` if comments are enabled. Redeploy after changing any `NEXT_PUBLIC_` variable because Next.js inlines those values during the build.
 
-### Installing the template
+### Install and configure the project
 
-We will take a look at installing this template with the Sanity CLI, running locally, and lastly deploying to Vercel. If you'd rather start by deploying to Vercel, please instead reference the instructions in [`vercel-installation-instructions.md`](./vercel-installation-instructions.md)
+Install the existing news-magazine application, connect it to your Sanity project, run it locally, and then deploy it to Vercel. For deployment-specific details, see [`vercel-installation-instructions.md`](./vercel-installation-instructions.md).
 
-#### 1. Initialize template with Sanity CLI
+#### 1. Install dependencies and configure Sanity
 
-Run the command in your Terminal to initialize this template on your local computer.
-
-See the documentation if you are [having issues with the CLI](https://www.sanity.io/help/cli-errors).
-
-```shell
-npm create sanity@latest -- --template sanity-io/template-nextjs-personal-website
+```powershell
+npm install
+Copy-Item .env.example .env.local
 ```
+
+Fill in the required Sanity values in `.env.local`. The Studio configuration and schema already live in this repository; no separate Studio project needs to be generated.
 
 #### 2. Run app locally in development mode
 
-From the project root, install dependencies and configure your local environment values in [`.env.local`](./.env.local) before starting the app.
+From the project root, configure [`.env.local`](./.env.local) before starting the app.
 
 ```powershell
 npm install
 npx next dev --turbopack
 ```
 
-> On Windows PowerShell, `npm run dev` may fail because the built-in lifecycle script uses `&&`, which PowerShell does not parse the same way. The direct Next.js command above is the reliable way to run this app locally in this environment.
+The app runs at `http://localhost:3000`; the Sanity Studio is available at `http://localhost:3000/studio`.
 
 #### 3. Open the app and sign in to the Studio
 
 Open the Next.js app running locally in your browser on [http://localhost:3000](http://localhost:3000).
 
-Open the Studio by navigating to the `/studio` route [http://localhost:3000/studio](http://localhost:3000/studio). You should now see a screen prompting you to log in to the Studio. Use the same service (Google, GitHub, or email) that you used when you logged in to the CLI.
+Open the Studio by navigating to the `/studio` route [http://localhost:3000/studio](http://localhost:3000/studio). Sign in with your Sanity account, then use the Presentation tool to preview editorial changes.
 
 ### Adding content with Sanity
 
-#### 1. Publish your first document
+#### Step 1. Create the editorial foundations
 
-The template comes pre-defined with a schema containing `Page` and `Project` document types.
+Create at least one `Category` and one `Author` document in the Studio. These are referenced by articles and are required for a complete article byline and section link.
 
-From the Studio, click "+ Create" and select the `Project` document type. Go ahead and create and publish the document.
+#### Step 2. Publish an article
 
-Your content should now appear in your Next.js app ([http://localhost:3000](http://localhost:3000)) as well as in the Studio on the "Presentation" Tab
+Create an `Article` and fill in its headline, URL slug, category, author, publication date, reading time, excerpt, cover image, and body. Use the `Featured story` and `Trending story` flags when appropriate, then publish the article.
 
-#### 2. Extending the Sanity schema
+Published articles appear on the homepage and can be opened at `/articles/<slug>`. Articles can contain Portable Text, inline images, links, and video embeds.
 
-The schema for the `Post` document type is defined in the `studio/src/schemaTypes/post.ts` file. You can [add more document types](https://www.sanity.io/docs/schema-types) to the schema to suit your needs.
+#### Step 3. Curate the homepage
+
+Use the `Home` singleton to set the publication name, category navigation, featured stories, secondary story, trending stories, latest-story count, and footer links. Use `Settings` to manage the site navigation, editorial ticker, footer content, and Open Graph image.
 
 ### Deploying your application and inviting editors
 
@@ -251,7 +261,7 @@ In case of any issues or questions, you can post:
 - [Sanity's GitHub Discussions][sanity-github]
 - [Sanity's Community Slack][sanity-community]
 
-### How can I remove the "Next steps" block from my personal website?
+### How can I remove the "Next steps" block?
 
 You can remove it by deleting the `IntroTemplate` component in `/app/(website)/layout.tsx`.
 
@@ -269,6 +279,7 @@ You can remove it by deleting the `IntroTemplate` component in `/app/(website)/l
 [sanity-create]: https://www.sanity.io/get-started/create-project?utm_source=github.com&utm_medium=referral&utm_campaign=nextjs-v3vercelstarter
 [sanity-deployment]: https://www.sanity.io/docs/deployment?utm_source=github.com&utm_medium=referral&utm_campaign=nextjs-v3vercelstarter
 [sanity-homepage]: https://www.sanity.io?utm_source=github.com&utm_medium=referral&utm_campaign=nextjs-v3vercelstarter
+[sanity-live]: https://www.sanity.io/docs/live-content
 [sanity-community]: https://slack.sanity.io/
 [sanity-schema-types]: https://www.sanity.io/docs/schema-types?utm_source=github.com&utm_medium=referral&utm_campaign=nextjs-v3vercelstarter
 [sanity-github]: https://github.com/sanity-io/sanity/discussions
@@ -279,7 +290,6 @@ You can remove it by deleting the `IntroTemplate` component in `/app/(website)/l
 [localhost-3000-studio]: http://localhost:3000/studio
 [vercel]: https://vercel.com
 [vercel-github]: https://github.com/vercel/next.js/discussions
-[personal-website-pages]: https://github.com/sanity-io/template-nextjs-personal-website
 [presentation]: https://www.sanity.io/docs/presentation
 [cache-components]: https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents
 [blueprints]: https://www.sanity.io/docs/blueprints/blueprints-introduction
